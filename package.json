@@ -14,7 +14,8 @@
     "db:export": "tsx scripts/db/export-postgres.ts",
     "db:clear": "tsx scripts/db/clear-database.ts",
     "db:import": "tsx scripts/db/import-from-mongodb.ts",
-    "db:update_user_createdAt": "tsx scripts/db/backfill-user-created-at.ts"
+    "db:update_user_createdAt": "tsx scripts/db/backfill-user-created-at.ts",
+    "db:fix_duplicate_movies": "tsx scripts/db/fix-duplicate-proposal-movies.ts"
   },
   "keywords": [],
   "author": "",

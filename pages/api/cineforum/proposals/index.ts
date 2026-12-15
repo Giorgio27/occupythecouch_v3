@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/lib/prisma";
 import { tmdbFindAndDetails, omdbEnrichMovie } from "@/lib/server/external";
 import { notifyProposalCreated } from "@/lib/server/proposals/proposal-created-notification";
+import { isImdbId } from "@/lib/shared/imdb";
 
 export default async function handler(
   req: NextApiRequest,
@@ -22,6 +23,17 @@ export default async function handler(
     return res.status(400).json({ error: "Missing fields" });
   if (!Array.isArray(proposal) || proposal.length === 0)
     return res.status(400).json({ error: "No movies provided" });
+  // Checked before any write: one invalid movie rejects the whole proposal
+  // instead of creating it with a movie missing or with a fake imdbId.
+  const hasInvalidMovie = proposal.some(
+    (m: unknown) =>
+      typeof m !== "object" ||
+      m === null ||
+      !isImdbId((m as { id?: unknown }).id) ||
+      typeof (m as { l?: unknown }).l !== "string",
+  );
+  if (hasInvalidMovie)
+    return res.status(400).json({ error: "Invalid proposal movies" });
 
   const lastOpenRound = await prisma.round.findFirst({
     where: { cineforumId, closed: false },
